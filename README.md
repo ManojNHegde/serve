@@ -27,25 +27,24 @@ protects the data, not the key.
 Open the Supabase **SQL Editor** and run [`supabase/schema.sql`](supabase/schema.sql).
 It creates the tables, the policies, and the role guards, and is safe to re-run.
 
-### 3. Allow the magic-link redirect
+### 3. Turn off email confirmation
 
-Sign-in is by magic link — no passwords. Under **Authentication → URL
-Configuration**, add every origin the app runs on to **Redirect URLs**, or the
-emailed link will bounce:
+Sign-in is by email and password. Under **Authentication → Providers → Email**,
+switch **Confirm email** off.
 
-```
-http://localhost:5173
-https://your-deployed-site.example
-```
+This matters: Supabase's built-in email sender only allows about two messages
+per hour across the whole project, which is far too few for people to sign
+themselves up. With confirmation off, no email is ever sent — signing up creates
+the session immediately.
 
-Supabase's built-in email sender is rate limited to a handful of messages per
-hour, which is fine while it is only you and a few admins. If links start
-failing to arrive, connect your own SMTP under **Authentication → Emails**
-(Resend and Brevo both have free tiers).
+The trade-off is that nobody can reset their own password, since that also needs
+email. You reset it for them from **Authentication → Users** in the dashboard.
+If you would rather have self-service resets, connect an SMTP provider under
+**Authentication → Emails** (Brevo's free tier works without owning a domain).
 
 ### 4. Make yourself the owner
 
-Sign in with your email in the app first, then run this once in the SQL editor:
+Sign up in the app first, then run this once in the SQL editor:
 
 ```sql
 update public.profiles
@@ -64,9 +63,9 @@ SQL needed.
 | `people`   | everyone   | admins and owners    |
 | `profiles` | own row; admins see all | admins (guarded) |
 
-Signing in with a new email creates an account with **no** powers — a fresh user
-can do exactly as much as a logged-out visitor. An admin has to grant access
-from the Admins panel.
+Signing up creates an account with **no** powers — a fresh user can do exactly
+as much as a logged-out visitor. An admin has to grant access from the Admins
+panel.
 
 The app also starts completely empty: no lists exist until an admin creates the
 first one.
