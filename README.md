@@ -27,24 +27,29 @@ protects the data, not the key.
 Open the Supabase **SQL Editor** and run [`supabase/schema.sql`](supabase/schema.sql).
 It creates the tables, the policies, and the role guards, and is safe to re-run.
 
-### 3. Turn off email confirmation
+### 3. Enable Google sign-in
 
-Sign-in is by email and password. Under **Authentication → Providers → Email**,
-switch **Confirm email** off.
+Sign-in is Google only — no passwords, and no email is ever sent, which matters
+because Supabase's built-in sender only allows about two messages per hour
+across the whole project.
 
-This matters: Supabase's built-in email sender only allows about two messages
-per hour across the whole project, which is far too few for people to sign
-themselves up. With confirmation off, no email is ever sent — signing up creates
-the session immediately.
+In the **Google Cloud console**, create a project, configure the OAuth consent
+screen as **External**, and **publish** it (while it is in "Testing" only
+explicitly listed test users can sign in). Then create an OAuth client ID of
+type **Web application** with:
 
-The trade-off is that nobody can reset their own password, since that also needs
-email. You reset it for them from **Authentication → Users** in the dashboard.
-If you would rather have self-service resets, connect an SMTP provider under
-**Authentication → Emails** (Brevo's free tier works without owning a domain).
+- **Authorized JavaScript origins**: every origin the app runs on, e.g.
+  `http://localhost:5173`
+- **Authorized redirect URIs**: your Supabase callback,
+  `https://<project-ref>.supabase.co/auth/v1/callback`
+
+Paste the client ID and secret into **Authentication → Providers → Google** in
+the Supabase dashboard, then add the same app origins to **Authentication → URL
+Configuration → Redirect URLs**.
 
 ### 4. Make yourself the owner
 
-Sign up in the app first, then run this once in the SQL editor:
+Sign in through the app first, then run this once in the SQL editor:
 
 ```sql
 update public.profiles
@@ -63,9 +68,9 @@ SQL needed.
 | `people`   | everyone   | admins and owners    |
 | `profiles` | own row; admins see all | admins (guarded) |
 
-Signing up creates an account with **no** powers — a fresh user can do exactly
-as much as a logged-out visitor. An admin has to grant access from the Admins
-panel.
+Signing in for the first time creates an account with **no** powers — a fresh
+user can do exactly as much as a logged-out visitor. An admin has to grant
+access from the Admins panel.
 
 The app also starts completely empty: no lists exist until an admin creates the
 first one.
