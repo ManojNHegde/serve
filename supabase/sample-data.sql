@@ -8,6 +8,12 @@
 --      select id from public.lists where title = 'Meal Serve'
 -- ============================================================
 
+-- The people below are attached to a list, so there has to be one.
+-- Without this the insert silently adds nothing at all.
+insert into public.lists (title)
+select 'Meal Serve'
+where not exists (select 1 from public.lists);
+
 with target as (
   select id from public.lists order by created_at limit 1
 )

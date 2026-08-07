@@ -1,58 +1,20 @@
 import { useState } from 'react';
 import { Check, ChevronDown, History, Trash2 } from 'lucide-react';
-import {
-  avatarColor,
-  formatDate,
-  initials,
-  lastServedAt,
-  relativeDays,
-} from '../lib/format';
+import { formatDate, lastServedAt, relativeDays } from '../lib/format';
 
-// Position 1 is rendered as a highlighted "up next" card — the whole point
-// of the app is that this person is obvious at a glance.
 export default function PersonCard({ person, position, canEdit, onTick, onDelete }) {
   const [showHistory, setShowHistory] = useState(false);
 
   const dates = person.land_dates ?? [];
   const last = lastServedAt(dates);
-  const featured = position === 1;
 
   return (
-    <div
-      className={`rounded-xl border transition-colors ${
-        featured
-          ? 'border-blue-200 bg-blue-50 shadow-sm'
-          : 'border-gray-200 bg-white hover:border-gray-300'
-      }`}
-    >
+    <div className="rounded-xl border border-gray-200 bg-white transition-colors hover:border-gray-300">
       <div className="flex items-center gap-3 p-4">
-        {featured ? (
-          <div
-            className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-base font-semibold text-white ${avatarColor(
-              person.name
-            )}`}
-          >
-            {initials(person.name)}
-          </div>
-        ) : (
-          <div className="flex w-8 shrink-0 items-center gap-2">
-            <span className="text-sm font-medium text-gray-400">{position}</span>
-          </div>
-        )}
+        <span className="w-6 shrink-0 text-sm font-medium text-gray-400">{position}</span>
 
         <div className="min-w-0 grow">
-          {featured && (
-            <p className="text-xs font-semibold uppercase tracking-wide text-blue-600">
-              Up next
-            </p>
-          )}
-          <h3
-            className={`truncate font-semibold text-gray-900 ${
-              featured ? 'text-lg' : 'text-base'
-            }`}
-          >
-            {person.name}
-          </h3>
+          <h3 className="truncate font-semibold text-gray-900">{person.name}</h3>
           <button
             onClick={() => setShowHistory((open) => !open)}
             disabled={dates.length === 0}
@@ -71,15 +33,10 @@ export default function PersonCard({ person, position, canEdit, onTick, onDelete
           <div className="flex shrink-0 items-center gap-1">
             <button
               onClick={() => onTick(person)}
-              className={`flex items-center gap-1 rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-green-500/50 ${
-                featured
-                  ? 'bg-green-600 px-3 py-2 text-sm text-white hover:bg-green-700'
-                  : 'p-2 text-green-600 hover:bg-green-50'
-              }`}
+              className="rounded-lg p-2 text-green-600 transition-colors hover:bg-green-50 focus:outline-none focus:ring-2 focus:ring-green-500/50"
               aria-label={`Mark ${person.name} as served`}
             >
               <Check className="h-5 w-5" />
-              {featured && 'Served'}
             </button>
 
             <button
