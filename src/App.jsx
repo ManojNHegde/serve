@@ -224,6 +224,8 @@ export default function App() {
         return;
       }
 
+      await fetchPeople();
+
       // Confirmed or not, the tick also stays reversible for a few seconds.
       showToast({
         type: 'success',
@@ -233,11 +235,12 @@ export default function App() {
           onClick: async () => {
             const undoError = await setDates(person.id, previous);
             if (undoError) showToast({ type: 'error', message: undoError.message });
+            else await fetchPeople();
           },
         },
       });
     },
-    [setDates, showToast]
+    [setDates, showToast, fetchPeople]
   );
 
   const handleTick = useCallback(
@@ -263,12 +266,16 @@ export default function App() {
         tone: 'danger',
         onConfirm: async () => {
           const { error } = await supabase.from('people').delete().eq('id', person.id);
-          if (error) showToast({ type: 'error', message: error.message });
-          else showToast({ type: 'success', message: `${person.name} removed` });
+          if (error) {
+            showToast({ type: 'error', message: error.message });
+            return;
+          }
+          await fetchPeople();
+          showToast({ type: 'success', message: `${person.name} removed` });
         },
       });
     },
-    [showToast]
+    [showToast, fetchPeople]
   );
 
   // --- 9. ADD PERSON --------------------------------------------
@@ -304,8 +311,9 @@ export default function App() {
       setNewName('');
       setNewDate(todayInputValue());
       setAddingPerson(false);
+      await fetchPeople();
     },
-    [newName, newDate, activeListId, showToast]
+    [newName, newDate, activeListId, showToast, fetchPeople]
   );
 
   // --- 10. LIST MANAGEMENT --------------------------------------
@@ -327,9 +335,13 @@ export default function App() {
 
       setNewListTitle('');
       setAddingList(false);
+
+      // Refetch rather than waiting on the realtime subscription, so the
+      // new tab appears immediately even if realtime is not delivering.
+      await fetchLists();
       if (data) setActiveListId(data.id);
     },
-    [newListTitle, showToast]
+    [newListTitle, showToast, fetchLists]
   );
 
   const handleDeleteList = useCallback(
@@ -341,12 +353,16 @@ export default function App() {
         tone: 'danger',
         onConfirm: async () => {
           const { error } = await supabase.from('lists').delete().eq('id', list.id);
-          if (error) showToast({ type: 'error', message: error.message });
-          else showToast({ type: 'success', message: `"${list.title}" deleted` });
+          if (error) {
+            showToast({ type: 'error', message: error.message });
+            return;
+          }
+          await fetchLists();
+          showToast({ type: 'success', message: `"${list.title}" deleted` });
         },
       });
     },
-    [showToast]
+    [showToast, fetchLists]
   );
 
   // --- 11. EXPORT -----------------------------------------------
